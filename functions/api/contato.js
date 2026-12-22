@@ -65,26 +65,27 @@ let token,vence=0;
 async function enviar(d,env){
  if(Date.now()>=vence){
   const auth=await fetch('https://accounts.zoho.com/oauth/v2/token',{
-   method:'POST',redirect:'error',signal:AbortSignal.timeout(6000),
-   body:new URLSearchParams({client_id:env.ZOHO_CLIENT_ID,client_secret:env.ZOHO_CLIENT_SECRET,refresh_token:env.ZOHO_REFRESH_TOKEN,grant_type:'refresh_token'})
-  });
-  if(!auth.ok)return false;
+   method:'POST',redirect:'manual',signal:AbortSignal.timeout(6000),
+   headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:env.ZOHO_CLIENT_ID,client_secret:env.ZOHO_CLIENT_SECRET,refresh_token:env.ZOHO_REFRESH_TOKEN,grant_type:'refresh_token'}).toString()
+  }).catch(()=>null);
+  if(!auth)return 'auth_unavailable';
+  if(!auth.ok)return 'auth_http_'+auth.status;
   const data=await auth.json();
-  if(!data.access_token)return false;
+  if(!data.access_token)return 'auth_failed';
   token=data.access_token;
   vence=Date.now()+Math.max(0,Math.min(3600,Number(data.expires_in)||0)-90)*1000;
  }
  const linhas={Nome:d.nome,Empresa:d.empresa,'E-mail':d.email,Telefone:d.telefone,Cargo:d.cargo,Perfil:d.perfil,Assunto:assuntos[d.interesse],'Plano ou solução':d.solucao,CNPJ:d.cnpj,ERP:d.erp,Unidades:d.unidades,Segmento:d.segmento,Clientes:d.clientes,Volume:d.volume,Mensagem:d.mensagem};
  const content=Object.entries(linhas).filter(([,v])=>v).map(([k,v])=>k+': '+v).join('\n');
  const res=await fetch('https://mail.zoho.com/api/accounts/'+env.ZOHO_ACCOUNT_ID+'/messages',{
-  method:'POST',redirect:'error',signal:AbortSignal.timeout(9000),
+  method:'POST',redirect:'manual',signal:AbortSignal.timeout(9000),
   headers:{Authorization:'Zoho-oauthtoken '+token,'Content-Type':'application/json'},
   body:JSON.stringify({fromAddress:destino,toAddress:destino,subject:'AuditaFlux • '+assuntos[d.interesse],mailFormat:'plaintext',content})
  });
  if(res.status===401)vence=0;
- if(!res.ok)return false;
+ if(!res.ok)return 'mail_http_'+res.status;
  const out=await res.json();
- return out.status?.code===200&&Boolean(out.data?.messageId);
+ return Number(out.status?.code)===200&&out.data?.messageId?'ok':'mail_unconfirmed';
 }
 export async function onRequest({request,env}){
  const h=request.headers,url=new URL(request.url);
@@ -100,7 +101,13 @@ export async function onRequest({request,env}){
  try{
   const salt=env.ZOHO_CLIENT_SECRET;
   if(!await reservar(url,await hash(salt+'|ip|'+ip),5,60))return reply(429,'limite');
-  if(!await reservar(url,await hash(salt+'|msg|'+JSON.stringify(d).toLowerCase()),1,600))return reply(409,'duplicada');
-  return await enviar(d,env)?reply(202,'enviada'):reply(502,'falha');
+  const key=await hash(salt+'|msg|'+JSON.stringify(d).toLowerCase());
+  if(!await reservar(url,key,1,600))return reply(409,'duplicada');
+  const result=await enviar(d,env);
+  if(result==='ok')return reply(202,'enviada');
+  if(result.startsWith('auth_')||/^mail_http_4/.test(result)){
+   await caches.default.delete(new Request(new URL('/__af_contact_guard/'+key,url)));
+  }
+  return reply(502,result);
  }catch{return reply(503,'falha')}
 }
