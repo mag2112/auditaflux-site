@@ -35,48 +35,6 @@ all('.stage a').forEach(a=>a.onclick=e=>{
  const im=d.querySelector('img');im.src=a.href;im.alt=a.querySelector('img').alt;
  d.querySelector('button').onclick=()=>d.close();d.onclose=()=>{d.remove();a.focus({preventScroll:true})};document.body.append(d);d.showModal();
 });
-all('[data-film]').forEach(el=>{
- const n=el.dataset.film,b=el.querySelector('button'),status=el.querySelector('p'),cc=['r011','diamante'].includes(n);
- b.hidden=false;status.textContent=cc?'Voz provisória · ':'Animação conceitual sem narração.';
- if(cc){const a=document.createElement('a');a.href='/local/'+n+'.txt';a.textContent='Ler transcrição';status.append(a)}
- b.onclick=()=>{
- const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='none';v.src='/local/'+n+'.mp4';v.setAttribute('aria-label',b.textContent);
- if(cc)v.innerHTML='<track default kind="captions" label="Português" srclang="pt-BR" src="/local/'+n+'.vtt">';
- el.querySelector('.film').replaceWith(v);v.focus();v.play().catch(()=>{status.prepend('Não foi possível iniciar a reprodução. ')});
- };
-});
-if(one('#lead')){
- const form=one('#lead'),f=form.elements,note=one('#retorno'),button=one('#enviar');
- const select=new URLSearchParams(location.search).get('assunto')||(location.hash==='#parceria'?'parceria':'');
- if([...f.interesse.options].some(o=>o.value===select))f.interesse.value=select;
- function update(){
- const t=f.interesse.value,p=f.perfil.selectedIndex,partner=t==='parceria'||(p>=1&&p<=6);
- const rules={clientes:partner,segmento:true,erp:t==='erp'||p!==1,unidades:!partner||['diamante','planos'].includes(t),volume:t!=='outros'};
- for(const [k,show] of Object.entries(rules)){f[k].disabled=!show;f[k].parentElement.hidden=!show}
- }
- form.addEventListener('change',update);update();
- f.unidades.pattern=f.clientes.pattern='[1-9][0-9]{0,7}';
- f.nome.pattern='.*\\S\\s+\\S.*';f.nome.title='Informe nome e sobrenome';
- f.telefone.pattern='[0-9\\+\\(\\) \\-]{10,25}';
- button.disabled=false;
- const errors={nome:'Informe nome e sobrenome.',email:'Confira o endereço corporativo.',telefone:'Confira o número com DDD.',cnpj:'Confira o CNPJ e os dígitos verificadores.',spam:'Retire links e confira os campos.',duplicada:'Este teste já foi aceito nos últimos dez minutos. Não houve novo registro.',limite:'Limite de testes atingido. Aguarde um minuto.',falha:'O transporte de teste não confirmou a solicitação. Tente novamente.'};
- form.onsubmit=async e=>{
-  e.preventDefault();if(button.disabled)return;button.disabled=true;note.textContent='Validando no servidor local…';
-  try{
-   const res=await fetch('/api/contato',{method:'POST',headers:{'Content-Type':'application/json','X-AF-Form':'local'},body:JSON.stringify(Object.fromEntries(new FormData(form))),signal:AbortSignal.timeout(10000)});
-   const v=await res.json(),k=v.codigo;
-   if(res.status===202&&v.teste===true&&/^TESTE-[0-9A-F]{10}$/.test(k)){
-    note.textContent='Teste aceito localmente. Protocolo '+k+'. Nenhum e-mail foi enviado.';form.reset();update();
-   }else{
-    note.textContent=errors[k]||(res.status===422?'Revise o campo '+k+'.':errors.falha);
-    if(f[k]&&k!=='website'){if(f[k].closest('details'))one('#more').open=true;f[k].focus();return}
-   }
-  }catch{note.textContent='Sem confirmação do servidor local. Confira a conexão e tente novamente.'}
-  finally{button.disabled=false}
-  note.focus();
- };
-}
-
 function closeDrops(except){
  all('.drop button').forEach(b=>{if(b!==except){b.setAttribute('aria-expanded','false');b.nextElementSibling.hidden=true}})
 }
