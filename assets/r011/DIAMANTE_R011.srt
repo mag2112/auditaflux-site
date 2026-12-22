@@ -1,0 +1,101 @@
+1
+00:00:00,500 --> 00:00:03,661
+E se sua empresa pudesse
+conversar com os próprios dados?
+
+2
+00:00:04,131 --> 00:00:06,497
+Na Camada Diamante, a AuditaFlux planeja
+
+3
+00:00:06,497 --> 00:00:09,100
+levar essa inteligência
+ao plano Enterprise.
+
+4
+00:00:09,570 --> 00:00:13,329
+A análise parte dos dados
+disponíveis e do escopo contratado.
+
+5
+00:00:13,799 --> 00:00:16,582
+Quais produtos deram mais
+lucro neste trimestre?
+
+6
+00:00:17,052 --> 00:00:19,760
+Neste exemplo, a linha
+Alfa lidera em lucro.
+
+7
+00:00:19,760 --> 00:00:22,036
+Mas qual produto tem a melhor margem?
+
+8
+00:00:22,507 --> 00:00:26,178
+Ao comparar o lucro com as vendas,
+a linha Beta passa à frente.
+
+9
+00:00:26,648 --> 00:00:31,093
+E se a pergunta mudar? Qual filial
+concentra mais divergências fiscais?
+
+10
+00:00:31,563 --> 00:00:36,096
+O Sul tem mais alertas. No Norte,
+a proporção é três vezes maior.
+
+11
+00:00:36,566 --> 00:00:40,622
+Antes de rever os preços, vale
+investigar a evolução dos custos.
+
+12
+00:00:41,093 --> 00:00:44,242
+Como uma mudança tributária
+afetaria o caixa? Neste
+
+13
+00:00:44,242 --> 00:00:47,268
+cenário, a saída antecipada
+reduz o saldo do mês.
+
+14
+00:00:47,738 --> 00:00:50,644
+Para entender o motivo, o
+especialista pode conferir
+
+15
+00:00:50,644 --> 00:00:53,438
+o documento, a escrituração
+e a data do pagamento.
+
+16
+00:00:53,908 --> 00:00:56,762
+Com o Cérebro Tributário,
+a equipe poderá investigar
+
+17
+00:00:56,762 --> 00:00:59,122
+a norma aplicável e
+verificar sua vigência.
+
+18
+00:00:59,592 --> 00:01:01,886
+Cada consulta deve respeitar o perfil
+
+19
+00:01:01,886 --> 00:01:04,800
+do usuário, a empresa e
+as filiais autorizadas.
+
+20
+00:01:05,270 --> 00:01:09,572
+Sem delegação específica, o parceiro
+não tem acesso aos dados do cliente.
+
+21
+00:01:10,042 --> 00:01:14,100
+Da pergunta à decisão, o gestor
+precisa saber de onde veio cada número.
