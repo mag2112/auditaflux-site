@@ -1,0 +1,17 @@
+.topo56{padding:38px 0}.topo56 .wrap{width:94%;max-width:1510px}.head56{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:10px 0 24px}.head56 h1{font-size:clamp(32px,3.3vw,54px);margin:0;max-width:none}
+.topo56 button{background:white;color:#164b82;border:1px solid #7498b6;line-height:1.3;font-family:inherit;font-size:16px;font-weight:600;border-radius:25px;padding:10px 18px;cursor:pointer}.topo56 button:is(:hover,[aria-pressed=true]),#zoom56{background:#0b385b;color:white}
+.flow56{display:grid;grid-template-columns:repeat(3,1fr) 1.04fr 1fr;gap:14px 21px;font-size:clamp(15px,1.08vw,17px);line-height:1.42;color:#173650;letter-spacing:0;overflow-wrap:anywhere}
+.lane56{display:grid;grid-template-columns:subgrid;grid-column:1/4;--tone:#006e79}.norma56{--tone:#164b82;grid-row:2}
+.lane56>div,.gem56,.out56{position:relative;border-radius:13px;display:flex;flex-direction:column;justify-content:center;padding:16px;background:#fff;border:1px solid #c7dce7;box-shadow:0 5px 18px #13395b09}
+.lane56>div{border-top:4px solid var(--tone);justify-content:flex-start}
+.lane56>div:after,.gem56:after{content:"→";color:#145474;position:absolute;top:45%;right:-21px;width:20px;text-align:center;font-size:19px;font-weight:bold}
+.flow56 em{font-size:.94em;color:var(--tone,#006e79);font-style:normal;font-weight:650}
+.flow56 strong{font-size:1.23em;line-height:1.14;color:#0b1f3b;margin:10px 0}.flow56 b{margin-bottom:6px}.gem56{grid-area:1/4/3/5;background:#0b2543;color:white;--tone:#79e9e9}.gem56 strong{font-size:1.6em;color:white}.gem56 svg{margin-bottom:25px}.out56{grid-area:1/5/3/6;line-height:1.8}.out56 a{margin-top:15px}.flow56 a{color:#005d72;text-decoration:underline}
+.base56{grid-column:1/-1;background:#e1eff6;border-radius:10px;padding:12px 18px}.base56 b{color:#123e66;margin-right:10px}
+[data-via=empresa] .norma56,[data-via=norma] .empresa56{filter:grayscale(1)}[data-via=empresa] .empresa56>div,[data-via=norma] .norma56>div{box-shadow:0 0 0 2px var(--tone)}
+.ask56{margin-top:24px;background:white;padding:24px;border-radius:15px}.ask56 h2{font-size:26px}.ask56 button{margin:4px}.ask56 p{color:#123e66;max-width:none}.ask56 small{color:#37516a}
+#big56{width:98vw;max-width:none;max-height:96vh;border:0;padding:20px;background:#f3f6fa;border-radius:16px}#big56::backdrop{background:#091e37dd}#big56 .flow56{font-size:clamp(18px,1.35vw,24px)}#close56{position:sticky;top:0;z-index:2;display:block;margin:0 0 16px auto;background:#0b2543;color:white}
+@media(max-width:1150px){.flow56{grid-template-columns:1fr 1fr;gap:23px 12px}.lane56{grid-column:auto;grid-row:1;display:flex;flex-direction:column;gap:23px}.lane56>div{flex:1}.gem56,.out56{grid-area:auto;grid-column:1/-1}.lane56>div:after,.gem56:after{content:"↓";top:100%;left:46%;right:auto}.out56{line-height:1.5}}
+@media(max-width:650px){.flow56{display:flex;flex-direction:column;gap:24px}.lane56{border-left:4px solid var(--tone);padding-left:10px}.ask56{padding:16px}.ask56 button{margin:4px 0}.lane56>div,.out56,.gem56{padding:17px}.empresa56>div:last-child:after{content:"↘ Diamante";width:140px;font-size:15px;left:22%}}
+
+#big56 div{overflow:visible;max-height:none}#big56 .flow56{padding:5px 6px 14px}#big56 .lane56>div:after,#big56 .gem56:after{z-index:1}
