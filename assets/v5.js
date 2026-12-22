@@ -150,3 +150,46 @@ if(one('#answer')){
  if(location.hash==='#filiais')q.selectedIndex=1;
  draw();
 }
+
+if(one('#lead')){
+ const form=one('#lead'),f=form.elements,note=one('#retorno'),button=one('#enviar');
+ const params=new URLSearchParams(location.search);
+ f.solucao.value=(params.get('solucao')||'').slice(0,120);
+ const select=params.get('assunto')||(location.hash==='#parceria'?'parceria':'');
+ if([...f.interesse.options].some(o=>o.value===select))f.interesse.value=select;
+ function update(){
+ const t=f.interesse.value,p=f.perfil.selectedIndex,partner=t==='parceria'||(p>=1&&p<=6);
+ const rules={clientes:partner,segmento:true,erp:t==='erp'||p!==1,unidades:!partner||['diamante','planos'].includes(t),volume:t!=='outros'};
+ for(const [k,show] of Object.entries(rules)){f[k].disabled=!show;f[k].parentElement.hidden=!show}
+ }
+ form.addEventListener('change',update);update();
+ f.unidades.pattern=f.clientes.pattern='[1-9][0-9]{0,7}';
+ f.nome.pattern='.*\\S\\s+\\S.*';f.nome.title='Informe nome e sobrenome';
+ f.telefone.pattern='[0-9\\+\\(\\) \\-]{10,25}';
+ button.disabled=false;
+
+ const errors={nome:'Informe nome e sobrenome.',email:'Confira o endereço corporativo.',telefone:'Confira o número com DDD.',cnpj:'Confira o CNPJ e os dígitos verificadores.',spam:'Retire links e confira os campos.',duplicada:'Uma solicitação igual já foi registrada para envio. Aguarde dez minutos antes de repetir.',limite:'Limite de tentativas atingido. Aguarde um minuto.',falha:'Não foi possível confirmar o envio. Seus dados permanecem no formulário. Tente novamente mais tarde.'};
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(button.disabled)return;
+  button.disabled=true;
+  note.textContent='Enviando sua mensagem…';
+  try{
+   const res=await fetch('/api/contato',{method:'POST',headers:{'Content-Type':'application/json','X-AF-Form':'comercial'},body:JSON.stringify(Object.fromEntries(new FormData(form))),signal:AbortSignal.timeout(20000)});
+   const v=await res.json();
+   if(res.status===202&&v.aceito===true&&v.codigo==='enviada'){
+    note.textContent='Mensagem aceita para envio. Obrigado pelo contato!';
+    form.reset();update();
+   }else{
+    note.textContent=errors[v.codigo]||(res.status===422?'Confira os campos preenchidos.':errors.falha);
+    const field=f.namedItem(v.codigo);
+    if(field&&v.codigo!=='website'){
+     if(field.closest('details'))one('#more').open=true;
+     field.focus();return;
+    }
+   }
+  }catch{note.textContent=errors.falha}
+  finally{button.disabled=false}
+  note.focus();
+ };
+}
