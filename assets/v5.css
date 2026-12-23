@@ -270,3 +270,4 @@ tr:nth-child(even)>*{background:#f0f6fa}th[scope=row]{position:sticky;left:0;min
 .benefits55 p{font-size:17px;margin:12px 0}
 @media(max-width:1190px){.desktop55{display:none}.workspace .fold55{display:block}.shell55{display:block}}
 @media(max-width:860px){.inv55,.benefits55{grid-template-columns:1fr;gap:16px}.inv55>div+div{border-left:0;border-top:1px solid #47718a;padding:17px 0 0}}
+.af-empresa{max-width:100%;margin:1rem 0;font-size:1rem;font-style:normal;line-height:1.6;overflow-wrap:anywhere;word-break:normal}.af-empresa a{font-size:inherit;text-decoration:underline;text-underline-offset:.15em}
