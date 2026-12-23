@@ -1,6 +1,6 @@
 1
 00:00:00,460 --> 00:00:04,039
-A AuditaFlux é uma empresa
+A AuditaFlux é uma plataforma
 brasileira de tecnologia
 
 2
@@ -10,7 +10,7 @@ e à governança tributária.
 
 3
 00:00:08,821 --> 00:00:12,835
-Desenvolvemos uma plataforma
+A Diante Digital a desenvolveu
 para conectar os dados das empresas
 
 4
