@@ -151,7 +151,26 @@ meter{width:100%;height:26px}meter::-webkit-meter-optimum-value{background:linea
 @media(max-width:1100px){.tiers{grid-template-columns:1fr 1fr}.jewel .choices{grid-template-columns:1fr}}
 @media(max-width:620px){.tiers{grid-template-columns:1fr}.bar{font-size:14px}.quick .wrap{display:grid}.jewel .choices{gap:5px}.jewel .choices button{padding:9px}}
 
-@media(min-width:1191px){nav a{overflow-wrap:normal;max-width:14ch;text-wrap:balance}nav>a[href="planos.html"]{min-width:7.4em}nav>a[href="desafios.html"]{min-width:7.7em}nav>a[href="diamante.html"]{min-width:6.2em}nav{gap:clamp(6px,.65vw,14px)}}
+@media(min-width:1191px){
+ #menu{gap:clamp(14px,1.5vw,28px)}
+ #menu a{overflow-wrap:normal;max-width:none;text-wrap:balance}
+ #menu>a,#menu>.drop>a{white-space:nowrap}
+ #menu .drop>div{top:100%;z-index:1}
+ #menu .drop>div a{text-wrap:wrap}
+ #menu .drop>button{font-size:0}
+ #menu .drop>button::before{content:'+';font-size:18px}
+ #menu .drop>button[aria-expanded=true]::before{content:'−'}
+}
+/* Manter o botão acessível pelo teclado e visível nos dispositivos de toque. */
+@media(min-width:1191px) and (hover:hover) and (pointer:fine) and (not (any-pointer:coarse)){
+ #menu .drop>button:not(:focus-visible){position:absolute;width:1px;min-width:0;height:1px;padding:0;clip-path:inset(50%);overflow:hidden}
+}
+#menu .drop:has(>button[aria-expanded=true])>a{color:var(--teal)}
+#menu .drop>div a:focus-visible{outline-offset:-3px;background:var(--ice)}
+#lead{scroll-margin-top:106px}
+.home .actions{display:flex}
+.home .actions .btn{padding:14px 24px}
+@media(max-width:600px){.home .actions .btn{width:100%}}
 .erpnote{font-size:16px!important;margin:12px 0 0}
 .tint{background:linear-gradient(120deg,#eef5fc,#def4f2)}
 .mini,.workspace,.lesson{background:white;border:1px solid #cbdce8;border-radius:18px;padding:24px;box-shadow:0 18px 52px #17395412}

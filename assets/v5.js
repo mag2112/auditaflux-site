@@ -4,11 +4,36 @@ const toggle=one('#toggle'),nav=one('#menu'),small=matchMedia('(max-width:1190px
 function menu(open=false){
  toggle.hidden=!small.matches;toggle.setAttribute('aria-expanded',String(open));nav.hidden=small.matches&&!open;
 }
-menu();small.onchange=()=>menu();toggle.onclick=()=>menu(nav.hidden);
+menu();
+small.onchange=()=>{closeDrops();menu()};
+toggle.onclick=()=>{closeDrops();menu(nav.hidden)};
 const search=one('.search input'),clean=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+// Os links, filtros e pedidos comerciais continuam usando os valores de origem.
+const nomesComerciais=new Map([
+ ['Data Foundation','Base Integrada de Dados'],
+ ['Knowledge Factory','Central de Conhecimento'],
+ ['Market Intelligence','Inteligência de Mercado'],
+ ['AuditaFlux Studio','Ambiente de Trabalho AuditaFlux'],
+ ['Tax Mapping','Mapeamento Tributário'],
+ ['ERP Validator','Validador de Sistemas de Gestão'],
+ ['Compliance','Conformidade'],
+ ['AF-Calendar','Calendário Tributário'],
+ ['AF-Impact','Análise de Impacto Tributário'],
+ ['Essential','Essencial'],['Professional','Profissional'],
+ ['Enterprise','Corporativo'],['Partner','Programa de Parceiros']
+]);
 if(search)search.oninput=()=>{
  let n=0;
- all('[data-find]').forEach(el=>{el.hidden=all('[data-filter]').some(s=>s.value&&!el.dataset[s.dataset.filter].split('|').includes(s.value))||!clean(el.textContent+' '+el.dataset.find).includes(clean(search.value));if(!el.hidden)n++});
+ const query=clean(search.value);
+ const filters=all('[data-filter]');
+ all('[data-find]').forEach(el=>{
+  const terms=clean(el.textContent+' '+el.dataset.find+' '+filters.map(s=>el.dataset[s.dataset.filter]||'').join(' '));
+  const match=terms.includes(query)||[...nomesComerciais].some(([key,label])=>
+   (clean(key).includes(query)&&terms.includes(clean(label)))||
+   (clean(label).includes(query)&&terms.includes(clean(key))));
+  el.hidden=!match||filters.some(s=>s.value&&!el.dataset[s.dataset.filter].split('|').includes(s.value));
+  if(!el.hidden)n++;
+ });
  one('.count').textContent=n?n+' resultado'+(n===1?'':'s'):'Nenhum resultado. Tente outro termo ou limpe a busca.';
 };
 function route(){
@@ -35,13 +60,65 @@ all('.stage a').forEach(a=>a.onclick=e=>{
  const im=d.querySelector('img');im.src=a.href;im.alt=a.querySelector('img').alt;
  d.querySelector('button').onclick=()=>d.close();d.onclose=()=>{d.remove();a.focus({preventScroll:true})};document.body.append(d);d.showModal();
 });
-function closeDrops(except){
- all('.drop button').forEach(b=>{if(b!==except){b.setAttribute('aria-expanded','false');b.nextElementSibling.hidden=true}})
+const drops=all('#menu .drop');
+let dropTimer;
+function showDrop(active){
+ clearTimeout(dropTimer);
+ drops.forEach(drop=>{
+  const open=drop===active;
+  const button=drop.querySelector('button');
+  button.setAttribute('aria-expanded',String(open));
+  button.nextElementSibling.hidden=!open;
+ });
 }
-all('.drop button').forEach(b=>b.onclick=()=>{closeDrops(b);const open=b.nextElementSibling.hidden;b.setAttribute('aria-expanded',String(open));b.nextElementSibling.hidden=!open});
-document.addEventListener('click',e=>{if(!e.target.closest('.drop')||e.target.closest('a'))closeDrops();if(!e.target.closest('header')||e.target.closest('a'))menu()});
-document.addEventListener('focusin',e=>{if(!e.target.closest('.drop'))closeDrops()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const b=one('.drop button[aria-expanded=true]');if(b){closeDrops();b.focus()}else if(small.matches&&!nav.hidden){menu();toggle.focus()}});
+function closeDrops(){showDrop(null)}
+drops.forEach(drop=>{
+ const button=drop.querySelector('button');
+ const panel=button.nextElementSibling;
+ const links=[...panel.querySelectorAll('a')];
+ button.onclick=()=>showDrop(panel.hidden?drop:null);
+ drop.addEventListener('pointerenter',event=>{
+  if(small.matches||event.pointerType!=='mouse')return;
+  // Não ocultar um link que está sendo percorrido pelo teclado.
+  if(drops.some(other=>other!==drop&&other.querySelector('div :focus-visible')))return;
+  showDrop(drop);
+ });
+ drop.addEventListener('pointerleave',event=>{
+  if(small.matches||event.pointerType!=='mouse'||panel.hidden)return;
+  clearTimeout(dropTimer);
+  dropTimer=setTimeout(()=>{
+   if(!drop.matches(':hover')&&!drop.querySelector(':focus-visible'))closeDrops();
+  },160);
+ });
+ drop.addEventListener('keydown',event=>{
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key)||!links.length)return;
+  const current=links.indexOf(event.target);
+  if(current<0&&(event.key==='Home'||event.key==='End'))return;
+  event.preventDefault();
+  showDrop(drop);
+  let next=event.key==='ArrowDown'?current+1:current-1;
+  if(event.key==='Home')next=0;
+  if(event.key==='End'||(current<0&&event.key==='ArrowUp'))next=links.length-1;
+  links[(next+links.length)%links.length].focus();
+ });
+});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#menu .drop')||e.target.closest('a'))closeDrops();
+ if(!e.target.closest('header')||e.target.closest('a'))menu();
+});
+document.addEventListener('focusin',e=>{
+ const active=one('#menu .drop button[aria-expanded=true]');
+ if(active&&!active.parentElement.contains(e.target))closeDrops();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ const button=one('#menu .drop button[aria-expanded=true]');
+ if(button){
+  const restore=button.parentElement.contains(document.activeElement);
+  closeDrops();
+  if(restore)button.focus();
+ }else if(small.matches&&!nav.hidden){menu();toggle.focus()}
+});
 all('[data-filter]').forEach(s=>s.onchange=()=>search.oninput());
 if(one('.clear'))one('.clear').onclick=()=>{search.value='';all('[data-filter]').forEach(s=>s.selectedIndex=0);search.oninput();search.focus()};
 all('.panel').forEach(p=>{
@@ -154,7 +231,9 @@ if(one('#answer')){
 if(one('#lead')){
  const form=one('#lead'),f=form.elements,note=one('#retorno'),button=one('#enviar');
  const params=new URLSearchParams(location.search);
- f.solucao.value=(params.get('solucao')||'').slice(0,120);
+ const origemSolucao=(params.get('solucao')||'').slice(0,120);
+ const nomeSolucao=nomesComerciais.get(origemSolucao)||origemSolucao;
+ f.solucao.value=nomeSolucao;
  const select=params.get('assunto')||(location.hash==='#parceria'?'parceria':'');
  if([...f.interesse.options].some(o=>o.value===select))f.interesse.value=select;
  function update(){
@@ -168,14 +247,16 @@ if(one('#lead')){
  f.telefone.pattern='[0-9\\+\\(\\) \\-]{10,25}';
  button.disabled=false;
 
- const errors={nome:'Informe nome e sobrenome.',email:'Confira o endereço corporativo.',telefone:'Confira o número com DDD.',cnpj:'Confira o CNPJ e os dígitos verificadores.',spam:'Retire links e confira os campos.',duplicada:'Uma solicitação igual já foi registrada para envio. Aguarde dez minutos antes de repetir.',limite:'Limite de tentativas atingido. Aguarde um minuto.',falha:'Não foi possível confirmar o envio. Seus dados permanecem no formulário. Tente novamente mais tarde.'};
+ const errors={nome:'Informe nome e sobrenome.',email:'Confira o endereço corporativo.',telefone:'Confira o número com DDD.',cnpj:'Confira o CNPJ e os dígitos verificadores.',spam:'Retire os endereços de páginas da mensagem e confira os campos.',duplicada:'Uma solicitação igual já foi registrada para envio. Aguarde dez minutos antes de repetir.',limite:'Limite de tentativas atingido. Aguarde um minuto.',falha:'Não foi possível confirmar o envio. Seus dados permanecem no formulário. Tente novamente mais tarde.'};
  form.onsubmit=async e=>{
   e.preventDefault();
   if(button.disabled)return;
   button.disabled=true;
   note.textContent='Enviando sua mensagem…';
   try{
-   const res=await fetch('/api/contato',{method:'POST',headers:{'Content-Type':'application/json','X-AF-Form':'comercial'},body:JSON.stringify(Object.fromEntries(new FormData(form))),signal:AbortSignal.timeout(20000)});
+   const pedido=Object.fromEntries(new FormData(form));
+   if(pedido.solucao===nomeSolucao)pedido.solucao=origemSolucao;
+   const res=await fetch('/api/contato',{method:'POST',headers:{'Content-Type':'application/json','X-AF-Form':'comercial'},body:JSON.stringify(pedido),signal:AbortSignal.timeout(20000)});
    const v=await res.json();
    if(res.status===202&&v.aceito===true&&v.codigo==='enviada'){
     note.textContent='Mensagem aceita para envio. Obrigado pelo contato!';
