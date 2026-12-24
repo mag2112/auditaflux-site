@@ -290,3 +290,7 @@ tr:nth-child(even)>*{background:#f0f6fa}th[scope=row]{position:sticky;left:0;min
 @media(max-width:1190px){.desktop55{display:none}.workspace .fold55{display:block}.shell55{display:block}}
 @media(max-width:860px){.inv55,.benefits55{grid-template-columns:1fr;gap:16px}.inv55>div+div{border-left:0;border-top:1px solid #47718a;padding:17px 0 0}}
 .af-empresa{max-width:100%;margin:1rem 0;font-size:1rem;font-style:normal;line-height:1.6;overflow-wrap:anywhere;word-break:normal}.af-empresa a{font-size:inherit;text-decoration:underline;text-underline-offset:.15em}
+footer .af-empresa{box-sizing:border-box;width:100%;margin:22px 0 0;padding:16px 0 0;border-top:1px solid #ffffff38;color:#e1efff;font:inherit;font-size:clamp(12px,1.1vw,13px);line-height:1.45;text-align:center;overflow-wrap:anywhere}
+footer .af-empresa>span,footer .af-empresa>strong{display:block;text-align:center;text-wrap:balance}
+footer .af-empresa>strong{font-weight:600;color:#fff}
+footer .af-empresa a{font-size:inherit;text-decoration:underline;text-underline-offset:.15em}
